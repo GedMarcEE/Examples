@@ -1,0 +1,31 @@
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+    <modelVersion>4.1.0</modelVersion>
+    <groupId>com.jwebmp.examples</groupId>
+    <artifactId>candidate-dependencies</artifactId>
+    <version>1</version>
+    <packaging>pom</packaging>
+
+    <subprojects>
+        <subproject>GuicedEE/bom/Versioner</subproject>
+        <subproject>GuicedEE/parent</subproject>
+        <subproject>GuicedEE/services/Google/aop</subproject>
+        <subproject>GuicedEE/services/Google/guice-core</subproject>
+        <subproject>GuicedEE/services/Libraries/jandex</subproject>
+        <subproject>GuicedEE/services/Libraries/json</subproject>
+        <subproject>GuicedEE/services/Libraries/testcontainers</subproject>
+        <subproject>GuicedEE/services/Libraries/uadetector-core</subproject>
+        <subproject>GuicedEE/services/Libraries/uadetector-resources</subproject>
+        <subproject>GuicedEE/services/Vert.x/vertx-mutiny</subproject>
+        <subproject>GuicedEE/client</subproject>
+        <subproject>GuicedEE/vertx</subproject>
+        <subproject>GuicedEE/inject</subproject>
+        <subproject>GuicedEE/web</subproject>
+        <subproject>GuicedEE/representations/json</subproject>
+        <subproject>GuicedEE/representations/xml</subproject>
+        <subproject>JWebMP/parent</subproject>
+        <subproject>JWebMP/client</subproject>
+        <subproject>JWebMP/testlib</subproject>
+        <subproject>JWebMP/core</subproject>
+    </subprojects>
+</project>
