@@ -30,3 +30,23 @@ cmp /tmp/jwebmp-jvm.html /tmp/jwebmp-native.html
 ```
 
 DevelopmentSuite tracks this repository at `JWebMP/examples`. Use `git submodule update --init --recursive` in a clean DevelopmentSuite checkout with access to its submodules, then compare `git ls-tree HEAD JWebMP/examples` with `git -C JWebMP/examples rev-parse HEAD`. The [reactor issue](https://github.com/JWebMP/Examples/issues/2) tracks the matching DevSuite gitlink update.
+
+## Core and Vert.x
+
+The `core-vertx` app serves an annotated JWebMP page at `/hello`. Its packaged JavaScript opens a WebSocket and sends an `AjaxCall` with a correlation ID. The injected JWebMP Vert.x bridge publishes the reply to a group unique to that connection. Reloading the page opens a fresh connection.
+
+The clean verifier above also requires Python 3, Node 22 or newer, npm and the Playwright Chromium system libraries. It checks out the [Vert.x page routing fix](https://github.com/JWebMP/VertX/pull/1) at the exact revision in `tools/vertx-candidate.txt` on top of the DevSuite candidate. It builds the dependencies and both examples, installs the locked browser harness, and runs the same page, asset, socket frame, reconnection, unknown-route and shutdown checks against three launchers. JVM tracing of the exercised journey supplies GraalVM reachability metadata. The native binary and the fully application-linked archive are in the evidence directory under `hello/`.
+
+With the candidate dependencies installed, the shorter verification command is:
+
+```sh
+./mvnw -pl core-vertx -am clean package
+(cd core-vertx/browser && npm ci && npx playwright install chromium --only-shell)
+tools/build-core-vertx.sh "$(mktemp -d)"
+```
+
+To open the app manually, run the following command and visit `http://127.0.0.1:8080/hello`.
+
+```sh
+HTTP_PORT=8080 java -cp 'core-vertx/target/core-vertx.jar:core-vertx/target/lib/*' com.jwebmp.examples.hello.HelloApplication
+```

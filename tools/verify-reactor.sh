@@ -38,7 +38,7 @@ main_class=com.jwebmp.examples.smoke.RenderFixture
 settings="$root/tools/central-settings.xml"
 submodules=(
     GuicedEE/bom GuicedEE/parent GuicedEE/services GuicedEE/client GuicedEE/vertx GuicedEE/inject
-    GuicedEE/web GuicedEE/representations JWebMP/bom JWebMP/parent JWebMP/client JWebMP/testlib JWebMP/core
+    GuicedEE/web GuicedEE/representations JWebMP/bom JWebMP/parent JWebMP/client JWebMP/testlib JWebMP/core JWebMP/vertx
 )
 maven=("$root/mvnw" -B -ntp -s "$settings" -is "$settings" "-Dmaven.repo.local=$scratch/maven")
 
@@ -66,6 +66,10 @@ maven=("$root/mvnw" -B -ntp -s "$settings" -is "$settings" "-Dmaven.repo.local=$
         printf 'The dependency submodules must match the pinned candidate.\n' >&2
         exit 1
     fi
+    vertx_revision=$(<"$root/tools/vertx-candidate.txt")
+    run git -C "$suite/JWebMP/vertx" fetch --depth=1 origin "$vertx_revision"
+    run git -C "$suite/JWebMP/vertx" checkout --detach "$vertx_revision"
+    git -C "$suite/JWebMP/vertx" rev-parse HEAD > "$evidence/jwebmp-vertx.txt"
 } 2>&1 | tee "$evidence/candidate-sources.log"
 
 (
@@ -74,7 +78,7 @@ maven=("$root/mvnw" -B -ntp -s "$settings" -is "$settings" "-Dmaven.repo.local=$
     dependencies=(-Dmaven.test.skip=true -Dmaven.javadoc.skip=true -Dgpg.skip=true -Dspotless.skip=true)
     run "${maven[@]}" "${dependencies[@]}" -f GuicedEE/services/Maven/flatten-maven-plugin/pom.xml install
     run "${maven[@]}" "${dependencies[@]}" -Pguicedee-boms,jwebmp-boms install
-    run "${maven[@]}" "${dependencies[@]}" -f .jwebmp-examples-dependencies.xml -pl JWebMP/core -am -T 4 install
+    run "${maven[@]}" "${dependencies[@]}" -f .jwebmp-examples-dependencies.xml -pl JWebMP/vertx,GuicedEE/native-image -am -T 4 install
 ) 2>&1 | tee "$evidence/candidate-build.log"
 
 (
@@ -109,3 +113,12 @@ cp "$jar" "$evidence/"
     cd "$evidence"
     sha256sum reactor-smoke.jar reactor-smoke jvm.html native.html > sha256.txt
 )
+
+(
+    cd "$root/core-vertx/browser"
+    run node --version
+    run npm --version
+    run npm ci --ignore-scripts --no-fund --no-audit
+    run ./node_modules/.bin/playwright install chromium --only-shell
+    run "$root/tools/build-core-vertx.sh" "$evidence/hello"
+) 2>&1 | tee "$evidence/core-vertx.log"
