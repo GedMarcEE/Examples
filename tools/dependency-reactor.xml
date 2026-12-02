@@ -29,5 +29,12 @@
         <subproject>JWebMP/core</subproject>
         <subproject>JWebMP/vertx</subproject>
         <subproject>GuicedEE/native-image</subproject>
+        <subproject>JWebMP/plugins/tsclient</subproject>
+        <subproject>JWebMP/plugins/weather-icons</subproject>
+        <subproject>JWebMP/plugins/angular</subproject>
+        <subproject>JWebMP/plugins/angular-forms</subproject>
+        <subproject>JWebMP/plugins/angular-graphql</subproject>
+        <subproject>JWebMP/plugins/angular-material</subproject>
+        <subproject>JWebMP/plugins/angular-maven-plugin</subproject>
     </subprojects>
 </project>

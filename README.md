@@ -50,3 +50,16 @@ To open the app manually, run the following command and visit `http://127.0.0.1:
 ```sh
 HTTP_PORT=8080 java -cp 'core-vertx/target/core-vertx.jar:core-vertx/target/lib/*' com.jwebmp.examples.hello.HelloApplication
 ```
+
+## Angular product catalog
+
+The `angular-catalog` Maven module generates the Angular app from its Java components. The production build uses Node 24.22.1 and the checked-in npm lockfile. The JAR contains the generated JavaScript, styles and index. The packaged backend uses JWebMP Angular's HTTP hosting and route discovery. Angular's optional TypeScript generation on server startup is disabled.
+
+The browser opens the notebook product from the catalog and reloads the deep link. On the product page it expands the Material specifications panel, changes the quantity signal, corrects an invalid email, and checks availability through the generated Apollo service. A second query for a missing product exercises its error state. The fixture executes both queries against a local GraphQL schema.
+
+The clean reactor verifier runs the production build and drives the JVM and native server against assets unpacked from the JAR. From its evidence directory, extract the native bundle and launch the server. Open `http://127.0.0.1:8080`.
+
+```sh
+tar -xzf catalog/catalog-native.tar.gz
+HTTP_PORT=8080 ./catalog .
+```

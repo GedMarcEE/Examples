@@ -10,10 +10,8 @@ import tempfile
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
 
-
-def verify(log_path, command):
+def verify(log_path, command, browser_check):
     env = dict(os.environ, HTTP_HOST="127.0.0.1", HTTP_PORT="0", HTTP_ENABLED="true", HTTPS_ENABLED="false")
     with tempfile.TemporaryDirectory() as scratch, log_path.open("w") as log:
         process = subprocess.Popen(command, cwd=scratch, env=env, stdout=log, stderr=subprocess.STDOUT,
@@ -28,7 +26,7 @@ def verify(log_path, command):
                 time.sleep(0.1)
             else:
                 raise RuntimeError(f"Listener failed to start. See {log_path}")
-            subprocess.run(["node", ROOT / "core-vertx/browser/verify.mjs", f"http://127.0.0.1:{port}"],
+            subprocess.run(["node", browser_check, f"http://127.0.0.1:{port}"],
                            timeout=45, check=True)
         finally:
             if process.poll() is None:
@@ -53,4 +51,4 @@ def verify(log_path, command):
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]).resolve(), sys.argv[2:])
+    verify(Path(sys.argv[2]).resolve(), sys.argv[3:], Path(sys.argv[1]).resolve())
