@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 
@@ -43,6 +44,16 @@ try {
         assert.equal(response.status(), 200);
         await page.locator('#stock-result', {hasText: expected}).waitFor({state: 'visible'});
     }
+    await page.getByRole('link', {name: 'Generated product card'}).click();
+    const card = page.locator('[data-sku="notebook"]');
+    await card.waitFor();
+    assert.deepEqual(await card.locator('p').allTextContents(), ['Field notebook', '48 numbered pages']);
+    assert.equal((await page.request.get(base + '/generated/products/missing')).status(), 404);
+    const source = await page.request.get(base + '/generated/source/NotebookCard.java');
+    assert.equal(source.status(), 200);
+    const binding = new URL('../../angular-catalog/target/generated-sources/product/com/jwebmp/examples/catalog/generated/NotebookCard.java', import.meta.url);
+    assert.equal(await source.text(), await readFile(binding, 'utf8'));
+    console.log('Compiled product binding rendered both fields, unknown SKU returned 404, and runtime export matched the compiled source byte for byte.');
     assert.deepEqual(errors, []);
     console.log('Catalog navigation, deep link, Material panel, email validation and GraphQL success/error passed.');
 } finally {

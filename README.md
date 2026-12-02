@@ -63,3 +63,9 @@ The clean reactor verifier runs the production build and drives the JVM and nati
 tar -xzf catalog/catalog-native.tar.gz
 HTTP_PORT=8080 ./catalog .
 ```
+
+### Generated product card
+
+The catalog also links to `/generated/products/notebook`. Maven invokes the JavaSourceExporter service on the bundled notebook.json, compiles its generated NotebookCard factory into the application and serves the reconstructed component. The read-only route `/generated/source/NotebookCard.java` runs the same export on demand using that fixed fixture. Chromium checks the two product fields and the unknown-SKU response. It compares the runtime export byte for byte with the source Maven compiled.
+
+The Java generator runs at build time and in the explicit runtime export. Its client supplies the export SPI in both modes. The TypeScript client supplies the catalog’s compiled query declarations and quantity signal. The JavaScript executes in the browser. The native distribution contains the HTTP application and the compiled Angular assets. The core example exercises the linked-image launcher separately.
