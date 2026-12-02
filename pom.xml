@@ -18,6 +18,7 @@
     <subprojects>
         <subproject>reactor-smoke</subproject>
         <subproject>core-vertx</subproject>
+        <subproject>rabbit-events</subproject>
         <subproject>angular-catalog</subproject>
     </subprojects>
 
