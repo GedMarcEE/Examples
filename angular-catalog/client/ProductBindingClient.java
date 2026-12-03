@@ -1,4 +1,5 @@
 import com.guicedee.client.IGuiceContext;
+import com.guicedee.guicedinjection.GuiceApplication;
 import com.jwebmp.examples.catalog.generated.NotebookCard;
 import com.jwebmp.examples.product.ProductExport;
 import com.jwebmp.java.generator.client.JavaExportResult;
@@ -41,6 +42,7 @@ public final class ProductBindingClient {
     }
 
     public static void main(String[] args) throws Exception {
+        GuiceApplication.run(ProductBindingClient.class);
         try {
             new ProductBindingClient(URI.create(args[0])).verify();
         } finally {
