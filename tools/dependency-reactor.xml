@@ -27,5 +27,7 @@
         <subproject>JWebMP/client</subproject>
         <subproject>JWebMP/testlib</subproject>
         <subproject>JWebMP/core</subproject>
+        <subproject>JWebMP/vertx</subproject>
+        <subproject>GuicedEE/native-image</subproject>
     </subprojects>
 </project>
