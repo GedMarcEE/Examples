@@ -29,7 +29,7 @@ After verification, run the generated fixture from the repository root. The JAR 
 cmp /tmp/jwebmp-jvm.html /tmp/jwebmp-native.html
 ```
 
-DevelopmentSuite tracks this repository at `JWebMP/examples`. Use `git submodule update --init --recursive` in a clean DevelopmentSuite checkout with access to its submodules, then compare `git ls-tree HEAD JWebMP/examples` with `git -C JWebMP/examples rev-parse HEAD`. The [reactor issue](https://github.com/JWebMP/Examples/issues/2) tracks the matching DevSuite gitlink update.
+DevelopmentSuite tracks this repository at `JWebMP/examples`. Use `git submodule update --init --recursive` in a clean DevelopmentSuite checkout with access to its submodules, then compare `git ls-tree HEAD JWebMP/examples` with `git -C JWebMP/examples rev-parse HEAD`. Running the verifier inside the pinned submodule automatically uses the enclosing DevelopmentSuite revision and its dependency gitlinks. Run both `tools/verify-reactor.sh /tmp/jwebmp-reactor reactor` and `tools/verify-reactor.sh /tmp/jwebmp-community community`. Each run records the enclosing revision, the Examples revision, recursive dependency pins and artifact hashes. The licensed fixture receipts and runner instructions are in [Licensed browser examples](docs/licensed-browser.md).
 
 ## Core and Vert.x
 

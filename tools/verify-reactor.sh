@@ -33,6 +33,17 @@ mkdir "$scratch/maven"
 
 candidate=$(<"$root/tools/candidate.txt")
 candidate_url=https://github.com/GuicedEE/DevelopmentSuite.git
+parent=$(git -C "$root" rev-parse --show-superproject-working-tree)
+if [[ -n $parent && $(git -C "$parent" config -f .gitmodules --get submodule.JWebMP/examples.path) == JWebMP/examples ]]; then
+    candidate=$(git -C "$parent" rev-parse HEAD)
+    if [[ $(git -C "$parent" rev-parse HEAD:JWebMP/examples) != "$(git -C "$root" rev-parse HEAD)" ]]; then
+        echo "Examples checkout differs from the DevelopmentSuite gitlink" >&2
+        exit 1
+    fi
+    candidate_url=$parent
+else
+    parent=
+fi
 suite="$scratch/candidate"
 main_class=com.jwebmp.examples.smoke.RenderFixture
 settings="$root/tools/central-settings.xml"
@@ -77,18 +88,27 @@ maven=("$root/mvnw" -B -ntp -s "$settings" -is "$settings" "-Dmaven.repo.local=$
         printf 'The dependency submodules must match the pinned candidate.\n' >&2
         exit 1
     fi
+    use_revision() {
+        local module=$1 revision=$2
+        if [[ -n $parent ]]; then
+            # Acceptance always builds the revision recorded by the superproject.
+            git -C "$suite/$module" merge-base --is-ancestor "$revision" HEAD || {
+                echo "The $module gitlink does not include $revision" >&2
+                return 1
+            }
+        elif [[ $(git -C "$suite/$module" rev-parse HEAD) != "$revision" ]]; then
+            run git -C "$suite/$module" fetch --depth=1 origin "$revision"
+            run git -C "$suite/$module" checkout --detach "$revision"
+        fi
+    }
     for module in vertx rabbitcomms; do
         revision=$(<"$root/tools/$module-candidate.txt")
-        run git -C "$suite/JWebMP/$module" fetch --depth=1 origin "$revision"
-        run git -C "$suite/JWebMP/$module" checkout --detach "$revision"
+        use_revision "JWebMP/$module" "$revision"
         git -C "$suite/JWebMP/$module" rev-parse HEAD > "$evidence/jwebmp-$module.txt"
     done
     if [[ $mode == community ]]; then
         while read -r module revision; do
-            if [[ $(git -C "$suite/$module" rev-parse HEAD) != "$revision" ]]; then
-                run git -C "$suite/$module" fetch --depth=1 origin "$revision"
-                run git -C "$suite/$module" checkout --detach "$revision"
-            fi
+            use_revision "$module" "$revision"
             printf '%s %s\n' "$module" "$(git -C "$suite/$module" rev-parse HEAD)"
         done < "$root/tools/community-pins.txt" | tee "$evidence/community-sources.log"
     fi
