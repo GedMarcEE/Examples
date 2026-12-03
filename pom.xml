@@ -28,6 +28,10 @@
             <id>licensed-gallery</id>
             <subprojects><subproject>licensed-gallery</subproject></subprojects>
         </profile>
+        <profile>
+            <id>community-showcase</id>
+            <subprojects><subproject>community-showcase</subproject></subprojects>
+        </profile>
     </profiles>
 
     <dependencyManagement>
