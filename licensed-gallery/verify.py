@@ -13,30 +13,37 @@ from playwright.sync_api import sync_playwright
 
 
 def verify(command, settings):
-    environment = os.environ.copy()
+    environment = dict(os.environ, HTTP_ENABLED="false", HTTPS_ENABLED="false")
     for line in settings.read_text(encoding="utf-8-sig").splitlines():
         variable, separator, value = line.partition("=")
         if separator and variable in ("WEB_AWESOME_PRO_KIT", "FONT_AWESOME_PRO_KIT"):
             if len(value) > 1 and value[0] == value[-1] and value[0] in ("'", '"'):
                 value = value[1:-1]
             environment[variable] = value
-    with subprocess.Popen(command, env=environment, stdout=subprocess.PIPE, text=True) as server:
+    with subprocess.Popen(command, env=environment, stdout=subprocess.PIPE) as server:
         try:
             with selectors.DefaultSelector() as events:
                 events.register(server.stdout, selectors.EVENT_READ)
                 deadline = time.monotonic() + 35
-                while time.monotonic() < deadline and events.select(deadline - time.monotonic()):
-                    line = server.stdout.readline()
-                    if not line:
-                        break
-                    match = re.fullmatch(r"Gallery (http://localhost:(\d+))\s*", line)
-                    if match:
-                        break
-                else:
-                    raise RuntimeError("Gallery failed to start within 35 seconds")
-            if not line or not match:
-                raise RuntimeError("Gallery exited before advertising its port")
-            url, port = match.groups()
+                pending = b""
+                while True:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0 or not events.select(remaining):
+                        raise RuntimeError("Gallery failed to start within 35 seconds")
+                    chunk = os.read(server.stdout.fileno(), 8192)
+                    if not chunk:
+                        raise RuntimeError(f"Gallery exited before advertising its port (exit {server.wait()})")
+                    lines = (pending + chunk).split(b"\n")
+                    pending = lines.pop()
+                    for line in lines:
+                        match = re.fullmatch(rb"Gallery (http://localhost:(\d+))\r?", line)
+                        if match:
+                            url = match[1].decode("ascii")
+                            port = int(match[2])
+                            break
+                    else:
+                        continue
+                    break
             with sync_playwright() as playwright, playwright.chromium.launch() as browser:
                 page = browser.new_page()
                 page.set_default_timeout(20000)

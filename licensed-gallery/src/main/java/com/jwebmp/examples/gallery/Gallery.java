@@ -1,5 +1,11 @@
 package com.jwebmp.examples.gallery;
 
+import com.guicedee.client.annotations.EnvironmentProperty;
+import com.guicedee.client.annotations.GuiceOptions;
+import com.guicedee.client.services.IGuiceDiscovery;
+import com.guicedee.guicedinjection.GuiceApplication;
+import com.guicedee.nativeimage.GuiceNativeConfiguration;
+import com.guicedee.nativeimage.GuiceNativeRegistration;
 import com.jwebmp.plugins.fontawesome5.options.IconVariant;
 import com.jwebmp.plugins.fontawesome5pro.FontAwesomeClassicIcons;
 import com.jwebmp.webawesome.components.select.WaSelectOption;
@@ -10,7 +16,17 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 
-public final class Gallery {
+@GuiceOptions(discoveryMode = GuiceOptions.DiscoveryMode.SPI)
+@EnvironmentProperty(name = "HTTP_ENABLED", value = "false")
+@EnvironmentProperty(name = "HTTPS_ENABLED", value = "false")
+public final class Gallery implements IGuiceDiscovery<Gallery> {
+    public static final class NativeConfiguration implements GuiceNativeConfiguration {
+        @Override
+        public void configure(GuiceNativeRegistration registration) {
+            registration.reflect(Gallery.class, WaIconFA.class, WaCombobox.class, WaSelectOption.class);
+        }
+    }
+
     private static String kit(String variable) {
         String code = System.getenv(variable);
         if (code == null || !code.matches("[A-Za-z0-9_-]+")) {
@@ -20,6 +36,7 @@ public final class Gallery {
     }
 
     public static void main(String[] args) throws Exception {
+        GuiceApplication.run(Gallery.class);
         var icon = new WaIconFA<>(FontAwesomeClassicIcons.house, IconVariant.Light);
         icon.setID("house");
         var picker = new WaCombobox<>("Delivery city");

@@ -15,7 +15,8 @@ modulepath=$(IFS=:; echo "${entries[*]}")
 entry=com.jwebmp.examples.gallery/com.jwebmp.examples.gallery.Gallery
 python3 verify.py --env-file "$env_file" -- "$JAVA_HOME/bin/java" \
     "-agentlib:native-image-agent=config-output-dir=$scratch/metadata" -p "$modulepath" -m "$entry" | tee "$output/jvm.json"
-"$JAVA_HOME/bin/native-image" --no-fallback -Ob --parallelism=4 -J-Xmx5g \
+"$JAVA_HOME/bin/native-image" --features=com.guicedee.nativeimage.GuiceNativeFeature \
+    --initialize-at-build-time=io.github.classgraph.vfs.VfsFileSystemProvider --initialize-at-run-time=io.netty -Ob -march=compatibility --parallelism=4 -J-Xmx5g \
     "-H:ConfigurationFileDirectories=$scratch/metadata" -p "$modulepath" -m "$entry" -o "$output/gallery"
 python3 verify.py --env-file "$env_file" -- "$output/gallery" | tee "$output/native.json"
 sha256sum "$jar" "$output/gallery" "$scratch/lib/"*.jar > "$output/sha256.txt"
