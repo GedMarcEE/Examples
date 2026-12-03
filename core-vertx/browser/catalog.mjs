@@ -1,8 +1,11 @@
 import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 
 const base = process.argv[2];
+execFileSync(process.env.JAVA_HOME + '/bin/java', ['-cp', process.env.CATALOG_CLIENT_CLASSPATH, 'ProductBindingClient', base],
+    {stdio: 'inherit', timeout: 15000});
 const browser = await chromium.launch();
 try {
     const page = await browser.newPage();
@@ -42,6 +45,14 @@ try {
         ]);
         assert.equal(response.request().postDataJSON().variables.id, id);
         assert.equal(response.status(), 200);
+        const result = await response.json();
+        if (id === 'notebook') {
+            assert.equal(result.data.availability, expected);
+            assert.equal(result.errors, undefined);
+        } else {
+            assert.equal(result.data, null);
+            assert.deepEqual(result.errors[0].path, ['availability']);
+        }
         await page.locator('#stock-result', {hasText: expected}).waitFor({state: 'visible'});
     }
     await page.getByRole('link', {name: 'Generated product card'}).click();
