@@ -85,10 +85,17 @@ maven=("$root/mvnw" -B -ntp -s "$settings" -is "$settings" "-Dmaven.repo.local=$
 (
     cd "$root"
     HTTP_ENABLED=false HTTPS_ENABLED=false run "${maven[@]}" clean verify
+    run "${maven[@]}" -pl reactor-smoke dependency:tree -Dincludes=com.jwebmp.core:testlib
+    test -s "$root/reactor-smoke/target/surefire-reports/com.jwebmp.examples.smoke.tests.RenderFixtureTest.txt"
 ) 2>&1 | tee "$evidence/reactor.log"
 
 target="$root/reactor-smoke/target"
 jar="$target/reactor-smoke.jar"
+jar tf "$jar" > "$evidence/reactor-jar.txt"
+if compgen -G "$target/lib/testlib-*.jar" > /dev/null || grep -Eq 'smoke/tests/|ITestInstanceInitializerService' "$evidence/reactor-jar.txt"; then
+    echo 'Test fixtures leaked into the runtime distribution' >&2
+    exit 1
+fi
 classpath_entries=("$jar" "$target/lib/"*.jar)
 classpath=$(IFS=:; printf '%s' "${classpath_entries[*]}")
 native="$evidence/reactor-smoke"
