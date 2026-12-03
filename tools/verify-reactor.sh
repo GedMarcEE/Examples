@@ -38,6 +38,7 @@ main_class=com.jwebmp.examples.smoke.RenderFixture
 settings="$root/tools/central-settings.xml"
 submodules=(
     GuicedEE/bom GuicedEE/parent GuicedEE/services GuicedEE/client GuicedEE/vertx GuicedEE/inject
+    JWebMP/plugins/{tsclient,weather-icons,angular,angular-forms,angular-graphql,angular-material}
     GuicedEE/web GuicedEE/representations JWebMP/bom JWebMP/parent JWebMP/client JWebMP/testlib JWebMP/core JWebMP/vertx
 )
 maven=("$root/mvnw" -B -ntp -s "$settings" -is "$settings" "-Dmaven.repo.local=$scratch/maven")
@@ -78,12 +79,12 @@ maven=("$root/mvnw" -B -ntp -s "$settings" -is "$settings" "-Dmaven.repo.local=$
     dependencies=(-Dmaven.test.skip=true -Dmaven.javadoc.skip=true -Dgpg.skip=true -Dspotless.skip=true)
     run "${maven[@]}" "${dependencies[@]}" -f GuicedEE/services/Maven/flatten-maven-plugin/pom.xml install
     run "${maven[@]}" "${dependencies[@]}" -Pguicedee-boms,jwebmp-boms install
-    run "${maven[@]}" "${dependencies[@]}" -f .jwebmp-examples-dependencies.xml -pl JWebMP/vertx,GuicedEE/native-image -am -T 4 install
+    run "${maven[@]}" "${dependencies[@]}" -f .jwebmp-examples-dependencies.xml -pl JWebMP/plugins/angular-maven-plugin,JWebMP/plugins/angular-forms,JWebMP/plugins/angular-graphql,JWebMP/plugins/angular-material,GuicedEE/native-image -am -T 4 install
 ) 2>&1 | tee "$evidence/candidate-build.log"
 
 (
     cd "$root"
-    run "${maven[@]}" clean verify
+    HTTP_ENABLED=false HTTPS_ENABLED=false run "${maven[@]}" clean verify
     run "${maven[@]}" -pl reactor-smoke dependency:tree -Dincludes=com.jwebmp.core:testlib
     test -s "$root/reactor-smoke/target/surefire-reports/com.jwebmp.examples.smoke.tests.RenderFixtureTest.txt"
 ) 2>&1 | tee "$evidence/reactor.log"
@@ -128,4 +129,5 @@ cp "$jar" "$evidence/"
     run npm ci --ignore-scripts --no-fund --no-audit
     run ./node_modules/.bin/playwright install chromium --only-shell
     run "$root/tools/build-core-vertx.sh" "$evidence/hello"
+    run "$root/tools/build-angular-catalog.sh" "$evidence/catalog"
 ) 2>&1 | tee "$evidence/core-vertx.log"
