@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Order feed</title>
+<button disabled>Place order</button><output aria-live="polite">Connecting</output>
+<script type="module">
+const status = document.querySelector('output');
+const button = document.querySelector('button');
+const socket = new WebSocket(new URL('/orders/feed', location.href.replace(/^http/, 'ws')));
+socket.onmessage = ({data}) => {
+    if (data === 'ready') {
+        button.disabled = false;
+        status.value = 'Ready';
+    } else {
+        status.value = data;
+    }
+};
+socket.onclose = () => { button.disabled = true; status.value = 'Disconnected'; };
+button.onclick = async () => {
+    const response = await fetch('/orders/' + crypto.randomUUID(), {method: 'POST'});
+    if (response.status !== 202) status.value = 'Broker unavailable';
+};
+</script></html>

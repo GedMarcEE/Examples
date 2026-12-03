@@ -69,3 +69,9 @@ HTTP_PORT=8080 ./catalog .
 The catalog also links to `/generated/products/notebook`. Maven invokes the JavaSourceExporter service on the bundled notebook.json, compiles its generated NotebookCard factory into the application and serves the reconstructed component. The read-only route `/generated/source/NotebookCard.java` runs the same export on demand using that fixed fixture. Chromium checks the two product fields and the unknown-SKU response. It compares the runtime export byte for byte with the source Maven compiled.
 
 The Java generator runs at build time and in the explicit runtime export. Its client supplies the export SPI in both modes. The TypeScript client supplies the catalog’s compiled query declarations and quantity signal. The JavaScript executes in the browser. The native distribution contains the HTTP application and the compiled Angular assets. The core example exercises the linked-image launcher separately.
+
+### RabbitMQ order feed
+
+The rabbit-events application serves a browser at `/orders`. Each accepted order goes through the injected RabbitComms publisher and a temporary broker queue. The consumer sends the delivered message through the JWebMP WebSocket bridge. The browser displays the delivered UUID. Maven packages the HTML in the application JAR.
+
+The verifier requires Docker and runs the pinned DevelopmentSuite RabbitMQ fixture twice. Each fixture supplies a loopback port and disposable credentials. It verifies the same user action on JVM and native, malformed input, an unavailable broker, and broker cleanup. The standalone command after packaging is `tools/build-orders.sh /tmp/order-evidence /path/to/DevelopmentSuite/tools/native-fixtures/fixture.py`.

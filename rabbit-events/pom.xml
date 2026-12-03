@@ -1,0 +1,44 @@
+<project xmlns="http://maven.apache.org/POM/4.1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.1.0 https://maven.apache.org/xsd/maven-4.1.0.xsd">
+    <modelVersion>4.1.0</modelVersion>
+    <parent>
+        <groupId>com.jwebmp.examples</groupId>
+        <artifactId>jwebmp-examples</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+    <artifactId>rabbit-events</artifactId>
+
+    <dependencies>
+        <dependency><groupId>com.jwebmp</groupId><artifactId>jwebmp-rabbitmq</artifactId><version>${jwebmp.version}</version></dependency>
+        <dependency>
+            <groupId>com.jwebmp</groupId>
+            <artifactId>jwebmp-vertx</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>guiced.net</groupId>
+            <artifactId>native-image</artifactId>
+            <version>${guiced.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>rabbit-events</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-runtime-dependencies</id>
+                        <phase>package</phase>
+                        <goals><goal>copy-dependencies</goal></goals>
+                        <configuration>
+                            <includeScope>runtime</includeScope>
+                            <outputDirectory>${project.build.directory}/lib</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

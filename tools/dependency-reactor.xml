@@ -36,10 +36,9 @@
         <subproject>JWebMP/plugins/angular-graphql</subproject>
         <subproject>JWebMP/plugins/angular-material</subproject>
         <subproject>JWebMP/plugins/angular-maven-plugin</subproject>
-        <subproject>JWebMP/plugins/easing</subproject>
-        <subproject>JWebMP/plugins/fontawesome</subproject>
-        <subproject>JWebMP/plugins/webawesome</subproject>
-        <subproject>JWebMP/plugins/java-generator-client</subproject>
-        <subproject>JWebMP/plugins/java-generator</subproject>
+        <subproject>GuicedEE/services/Libraries/rabbitmq-client</subproject>
+        <subproject>GuicedEE/services/Vert.x/vertx-rabbitmq</subproject>
+        <subproject>GuicedEE/rabbitmq</subproject>
+        <subproject>JWebMP/rabbitcomms</subproject>
     </subprojects>
 </project>
