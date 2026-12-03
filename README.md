@@ -63,3 +63,9 @@ The clean reactor verifier runs the production build and drives the JVM and nati
 tar -xzf catalog/catalog-native.tar.gz
 HTTP_PORT=8080 ./catalog .
 ```
+
+### RabbitMQ order feed
+
+The rabbit-events application serves a browser at `/orders`. Each accepted order goes through the injected RabbitComms publisher and a temporary broker queue. The consumer sends the delivered message through the JWebMP WebSocket bridge. The browser displays the delivered UUID. Maven packages the HTML in the application JAR.
+
+The verifier requires Docker and runs the pinned DevelopmentSuite RabbitMQ fixture twice. Each fixture supplies a loopback port and disposable credentials. It verifies the same user action on JVM and native, malformed input, an unavailable broker, and broker cleanup. The standalone command after packaging is `tools/build-orders.sh /tmp/order-evidence /path/to/DevelopmentSuite/tools/native-fixtures/fixture.py`.

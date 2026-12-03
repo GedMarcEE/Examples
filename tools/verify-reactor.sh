@@ -39,7 +39,7 @@ settings="$root/tools/central-settings.xml"
 submodules=(
     GuicedEE/bom GuicedEE/parent GuicedEE/services GuicedEE/client GuicedEE/vertx GuicedEE/inject
     JWebMP/plugins/{tsclient,weather-icons,angular,angular-forms,angular-graphql,angular-material}
-    GuicedEE/web GuicedEE/representations JWebMP/bom JWebMP/parent JWebMP/client JWebMP/testlib JWebMP/core JWebMP/vertx
+    GuicedEE/rabbitmq JWebMP/rabbitcomms GuicedEE/web GuicedEE/representations JWebMP/bom JWebMP/parent JWebMP/client JWebMP/testlib JWebMP/core JWebMP/vertx
 )
 maven=("$root/mvnw" -B -ntp -s "$settings" -is "$settings" "-Dmaven.repo.local=$scratch/maven")
 
@@ -67,10 +67,14 @@ maven=("$root/mvnw" -B -ntp -s "$settings" -is "$settings" "-Dmaven.repo.local=$
         printf 'The dependency submodules must match the pinned candidate.\n' >&2
         exit 1
     fi
-    vertx_revision=$(<"$root/tools/vertx-candidate.txt")
-    run git -C "$suite/JWebMP/vertx" fetch --depth=1 origin "$vertx_revision"
-    run git -C "$suite/JWebMP/vertx" checkout --detach "$vertx_revision"
-    git -C "$suite/JWebMP/vertx" rev-parse HEAD > "$evidence/jwebmp-vertx.txt"
+    for module in vertx rabbitcomms; do
+        revision=$(<"$root/tools/$module-candidate.txt")
+        run git -C "$suite/JWebMP/$module" fetch --depth=1 origin "$revision"
+        run git -C "$suite/JWebMP/$module" checkout --detach "$revision"
+        git -C "$suite/JWebMP/$module" rev-parse HEAD > "$evidence/jwebmp-$module.txt"
+    done
+    fixture_revision=8f1435221b9abd3792027f28fa60eee371af850e
+    git -C "$suite" show "$fixture_revision:tools/native-fixtures/fixture.py" > "$scratch/fixture.py"
 } 2>&1 | tee "$evidence/candidate-sources.log"
 
 (
@@ -80,6 +84,9 @@ maven=("$root/mvnw" -B -ntp -s "$settings" -is "$settings" "-Dmaven.repo.local=$
     run "${maven[@]}" "${dependencies[@]}" -f GuicedEE/services/Maven/flatten-maven-plugin/pom.xml install
     run "${maven[@]}" "${dependencies[@]}" -Pguicedee-boms,jwebmp-boms install
     run "${maven[@]}" "${dependencies[@]}" -f .jwebmp-examples-dependencies.xml -pl JWebMP/plugins/angular-maven-plugin,JWebMP/plugins/angular-forms,JWebMP/plugins/angular-graphql,JWebMP/plugins/angular-material,GuicedEE/native-image -am -T 4 install
+    for module in GuicedEE/services/Libraries/rabbitmq-client GuicedEE/services/Vert.x/vertx-rabbitmq GuicedEE/rabbitmq JWebMP/rabbitcomms; do
+        run "${maven[@]}" "${dependencies[@]}" "-Dmaven.reactor.outputRepository=$scratch/outputs/${module##*/}" -f "$module/pom.xml" install
+    done
 ) 2>&1 | tee "$evidence/candidate-build.log"
 
 (
@@ -130,4 +137,5 @@ cp "$jar" "$evidence/"
     run ./node_modules/.bin/playwright install chromium --only-shell
     run "$root/tools/build-core-vertx.sh" "$evidence/hello"
     run "$root/tools/build-angular-catalog.sh" "$evidence/catalog"
+    run "$root/tools/build-orders.sh" "$evidence/orders" "$scratch/fixture.py"
 ) 2>&1 | tee "$evidence/core-vertx.log"
